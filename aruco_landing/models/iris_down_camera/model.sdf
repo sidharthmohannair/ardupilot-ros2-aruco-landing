@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="iris_down_camera">
+    <include>
+      <uri>model://iris_with_ardupilot</uri>
+      <name>iris</name>
+    </include>
+
+    <!-- Top of the image points to the front of the drone -->
+    <link name="camera_link">
+      <pose>0 0 -0.1 0 1.570796 0</pose>
+      <inertial>
+        <mass>0.01</mass>
+        <inertia><ixx>1e-5</ixx><iyy>1e-5</iyy><izz>1e-5</izz></inertia>
+      </inertial>
+      <sensor name="camera" type="camera">
+        <topic>camera/image</topic>
+        <update_rate>15</update_rate>
+        <always_on>1</always_on>
+        <camera>
+          <horizontal_fov>1.22</horizontal_fov>
+          <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+          <clip><near>0.03</near><far>100</far></clip>
+        </camera>
+      </sensor>
+    </link>
+    <joint name="camera_joint" type="fixed">
+      <parent>iris::iris_with_standoffs::base_link</parent>
+      <child>camera_link</child>
+    </joint>
+  </model>
+</sdf>

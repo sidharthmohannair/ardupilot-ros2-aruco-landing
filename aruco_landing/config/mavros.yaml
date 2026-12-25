@@ -1,0 +1,4 @@
+# Take the marker position from the topic /mavros/landing_target/raw
+/**/landing_target:
+  ros__parameters:
+    listen_lt: true

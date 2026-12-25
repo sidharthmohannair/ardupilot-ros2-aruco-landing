@@ -1,0 +1,6 @@
+# Loaded after ArduPilot's gazebo-iris.parm, which already sets up the rangefinder
+PLND_ENABLED    1
+PLND_TYPE       1
+PLND_CAM_POS_Z  0.1
+# Marker lost: climb and retry after 1 s. The default 4 s is too long for a 5 m descent
+PLND_TIMEOUT    1
