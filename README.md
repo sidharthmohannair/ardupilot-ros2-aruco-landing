@@ -1,5 +1,7 @@
 # ArduPilot ROS2 ArUco Landing
 
+![Gazebo with the drone above the ArUco marker, and the drone camera view with the marker outlined](docs/images/landing.png)
+
 A simulated ArduPilot drone finds an ArUco marker with its down camera and lands on it. It uses ROS2 Humble, OpenCV, MAVROS, Gazebo Harmonic and ArduPilot's own precision landing.
 
 In 10 simulated landings from different start points, the drone stopped 5.0 cm from the marker centre on average. The worst was 7.3 cm.
@@ -84,9 +86,11 @@ The flight prints (times removed):
 [INFO] [land_on_marker]: Landed and disarmed
 ```
 
-`Landed and disarmed` after `Marker visible, landing on it` means it worked. In Gazebo the drone stands on the marker.
+`Landed and disarmed` after `Marker visible, landing on it` means it worked. In Gazebo the drone stands on the marker:
 
-To see what the camera sees, run `ros2 run rqt_image_view rqt_image_view /marker/image`.
+![The drone on the marker in Gazebo, and the terminal output of the flight](docs/images/landed.png)
+
+To see the camera view from the first picture, run `ros2 run rqt_image_view rqt_image_view /marker/image`.
 
 ## Try another start point
 
@@ -109,16 +113,24 @@ From 5 m the camera sees about 2.5 m to the front and back and 3.4 m to each sid
 
 ## How it works
 
+![Block diagram: Gazebo sends the camera image to the marker detector, MAVROS passes the marker position to ArduPilot](docs/images/block_diagram.svg)
+
+Green boxes are the two programs in this repo.
+
 1. `marker_detector` finds the marker with OpenCV and works out its position from its known size, 0.5 m.
 2. It sends that position to `/mavros/landing_target/raw`, about 15 times per second.
 3. `land_on_marker` takes off, flies to the start point, checks that the marker is visible and switches to LAND.
 4. ArduPilot steers to the marker while it descends.
 
+One flight, step by step. Green is done by `land_on_marker`, red by ArduPilot:
+
+![Flowchart: take off, look for the marker, land on it, and what happens when the marker is lost](docs/images/flowchart.svg)
+
 Three settings matter:
 
 - **The frame must be 12 (`BODY_FRD`).** Copter 4.5.7 ignores marker positions in any other frame, and the MAVROS default is `LOCAL_NED`.
 - **`listen_lt: true`** in `config/mavros.yaml` makes MAVROS listen to the `raw` topic.
-- **`PLND_TIMEOUT 1`** in `config/precision_landing.parm`. With the default of 4 seconds, the drone did not retry when it lost the marker at 3 m. It reached the ground first.
+- **`PLND_TIMEOUT 1`** in `config/precision_landing.parm`. ArduPilot needs about 2 seconds to decide that the marker is lost, and then waits for `PLND_TIMEOUT` before it climbs. With 1, the climb starts about **3 seconds** after the marker disappears. With the default of 4 it is about 6 seconds, and the drone keeps descending at 0.5 m/s during that time. When it lost the marker at 3 m, it reached the ground before it could retry.
 
 The camera model adds a camera to the Iris from `ardupilot_gazebo`. ArduPilot's `gazebo-iris` settings already include a simulated rangefinder, which the retry needs.
 

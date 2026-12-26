@@ -2,5 +2,6 @@
 PLND_ENABLED    1
 PLND_TYPE       1
 PLND_CAM_POS_Z  0.1
-# Marker lost: climb and retry after 1 s. The default 4 s is too long for a 5 m descent
+# Marker lost: ArduPilot takes about 2 s to notice, then waits this long before it climbs.
+# 1 gives 3 s in total. The default 4 gives 6 s, and the drone descends 3 m in that time
 PLND_TIMEOUT    1
